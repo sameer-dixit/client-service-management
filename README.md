@@ -1,105 +1,70 @@
-# Client & Service Management System
+# Client & Service Request Management System
 
-A full-stack web application for managing client service requests, tracking request statuses, monitoring dashboard statistics, and controlling access through role-based authentication.
+A full-stack web application for managing client service requests, tracking request status, and managing access through role-based authentication.
 
-## Project Overview
+## 1. Project Overview
 
-The Client & Service Management System provides a centralized interface for managing client information and service requests.
+The Client & Service Request Management System allows authorized users to create, view, search, filter, update, and manage client service requests.
 
-The application supports two user roles:
+The application has two roles:
 
-- **Admin:** Can create, view, update, and delete service requests.
-- **Staff:** Can create, view, and update service requests but cannot delete them.
+- **Admin:** Full access to service requests, including deleting records.
+- **Staff:** Can view, create, and update service requests but cannot delete them.
 
-The application uses JWT-based authentication with HTTP-only cookies to protect API endpoints and maintain user sessions.
+The application uses JWT authentication with HTTP-only cookies to maintain secure user sessions.
 
-## Technology Stack
+## 2. Technology Stack
 
-| Layer | Technologies |
-|---|---|
-| Frontend | Next.js 16, React 19, JavaScript |
-| Styling | Tailwind CSS 4, Custom CSS |
-| Backend | Node.js, Express.js 5 |
-| Database | MySQL |
-| Authentication | JWT, bcryptjs, HTTP-only cookies |
-| API Communication | REST API, Fetch API |
-| Icons | Lucide React |
-| Version Control | Git, GitHub |
+### Frontend
+- Next.js 16
+- React 19
+- JavaScript
+- Tailwind CSS 4
+- Lucide React
 
-## Features
+### Backend
+- Node.js
+- Express.js 5
+- MySQL
+- mysql2
+- JWT (JSON Web Tokens)
+- bcryptjs
+- cookie-parser
+- CORS
 
-### 1. Authentication and Authorization
-- Login using email and password.
-- Password verification using bcrypt.
-- JWT-based authentication.
-- HTTP-only cookie-based session management.
-- Persistent login across page refreshes.
-- Logout functionality.
-- Protected frontend routes.
-- Backend authentication middleware.
-- Role-based access control.
-
-### 2. Dashboard
-- Overview of service request statistics.
-- Total service requests.
-- Pending requests.
-- In-progress requests.
-- Completed requests.
-- Search service requests.
-- Filter by status.
-- Paginated request listing.
-- Sort requests by creation date or due date.
-- Export service request records to CSV.
-
-### 3. Service Request Management
-- Create new service requests.
-- View individual request details.
-- Update existing requests.
-- Delete requests (Admin only).
-- Client information management.
-- Service type selection.
-- Priority management.
-- Request status management.
-- Due date validation.
-- Email format validation.
-- Required-field validation.
-
-### 4. Role-Based Permissions
-
-| Operation | Admin | Staff |
-|---|:---:|:---:|
-| Login | Yes | Yes |
-| View Dashboard | Yes | Yes |
-| View Requests | Yes | Yes |
-| Create Request | Yes | Yes |
-| Edit Request | Yes | Yes |
-| Delete Request | Yes | No |
-| Search and Filter | Yes | Yes |
-| Pagination and Sorting | Yes | Yes |
-| Export CSV | Yes | Yes |
-
-Permissions are enforced on the backend through authentication and role-authorization middleware. Hiding restricted UI actions is an additional frontend measure, not the security boundary.
-
-## Application Architecture
-
-The project follows a frontend/backend architecture.
+## 3. Project Structure
 
 ```text
 client-service-management/
 │
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── dashboardController.js
+│   │   └── requestController.js
+│   │
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   └── errorHandler.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── dashboardRoutes.js
+│   │   └── requestRoutes.js
+│   │
+│   ├── .env
+│   ├── package.json
+│   └── server.js
+│
 ├── frontend/
 │   ├── app/
 │   │   ├── login/
-│   │   │   └── page.js
 │   │   ├── requests/
-│   │   │   ├── new/
-│   │   │   │   └── page.js
-│   │   │   └── [id]/
-│   │   │       ├── page.js
-│   │   │       └── edit/
-│   │   │           └── page.js
-│   │   ├── layout.js
 │   │   ├── page.js
+│   │   ├── layout.js
 │   │   └── globals.css
 │   │
 │   ├── components/
@@ -108,44 +73,58 @@ client-service-management/
 │   ├── public/
 │   └── package.json
 │
-├── backend/
-│   ├── config/
-│   │   └── db.js
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── dashboardController.js
-│   │   └── requestController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   └── errorHandler.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── dashboardRoutes.js
-│   │   └── requestRoutes.js
-│   ├── server.js
-│   └── package.json
-│
 └── README.md
 ```
 
-## Database Schema
+## 4. Implemented Features
 
-The application uses two primary tables: `users` and `service_requests`.
+### Authentication and Authorization
+- Login using email and password.
+- Password verification using bcrypt.
+- JWT-based authentication.
+- JWT stored in an HTTP-only cookie.
+- Session persistence after refreshing the page.
+- Logout functionality.
+- Protected frontend routes.
+- Backend authentication middleware.
+- Role-based access control for Admin and Staff.
 
-### 1. Users Table
+### Dashboard
+- Dashboard statistics.
+- Total service request overview.
+- Service request listing.
+- Search by client name and company name.
+- Filter by request status.
+- Filter by service type.
+- Server-side pagination.
+- Sorting by creation date and due date.
+- CSV export of service requests.
 
-Stores authentication and role information.
+### Service Request Management
+- Create a new service request.
+- View service request details.
+- Update an existing service request.
+- Delete service requests (Admin only).
+- Form validation.
+- Email validation.
+- Status and priority validation.
+- Due date validation.
 
-| Column | Data Type | Description |
-|---|---|---|
-| id | INT | Primary key, auto-increment |
-| name | VARCHAR(100) | User's name |
-| email | VARCHAR(150) | Unique email address |
-| password_hash | VARCHAR(255) | Bcrypt password hash |
-| role | ENUM('Admin', 'Staff') | User role |
-| created_at | TIMESTAMP | Account creation timestamp |
+## 5. Database Setup
 
-SQL:
+The application uses MySQL.
+
+Create the database:
+
+```sql
+CREATE DATABASE client_service_db;
+
+USE client_service_db;
+```
+
+### Users Table
+
+Stores user credentials and role information.
 
 ```sql
 CREATE TABLE users (
@@ -158,24 +137,9 @@ CREATE TABLE users (
 );
 ```
 
-### 2. Service Requests Table
+### Service Requests Table
 
-Stores client and service request information.
-
-| Column | Description |
-|---|---|
-| id | Unique request identifier |
-| client_name | Client's name |
-| email | Client's email address |
-| company_name | Client's company |
-| service_type | Requested service |
-| description | Service request description |
-| priority | Low, Medium, or High |
-| status | Pending, In Progress, or Completed |
-| due_date | Request due date |
-| created_at | Request creation timestamp |
-
-Reference SQL structure:
+Stores client service request information.
 
 ```sql
 CREATE TABLE service_requests (
@@ -183,129 +147,26 @@ CREATE TABLE service_requests (
     client_name VARCHAR(150) NOT NULL,
     email VARCHAR(150) NOT NULL,
     company_name VARCHAR(150) NOT NULL,
-    service_type VARCHAR(100) NOT NULL,
+    service_type ENUM(
+        'Bookkeeping',
+        'Payroll',
+        'Tax Filing',
+        'CFO Advisory',
+        'Business Incorporation'
+    ) NOT NULL,
     description TEXT NOT NULL,
-    priority ENUM('Low', 'Medium', 'High')
-        DEFAULT 'Medium',
-    status ENUM('Pending', 'In Progress', 'Completed')
-        DEFAULT 'Pending',
+    priority ENUM('Low', 'Medium', 'High') NOT NULL,
+    status ENUM('Pending', 'In Progress', 'Completed') NOT NULL,
     due_date DATE NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
-The above is a reference schema for the implemented fields. Use the actual table definition from the development database as the authoritative schema when restoring or migrating existing data.
+**Note:** These definitions document the application's expected database fields. If your existing MySQL tables use different column types or constraints, use the actual database definitions when recreating the database.
 
-## API Documentation
+### Database Configuration
 
-Base URL:
-
-```text
-http://localhost:5000/api
-```
-
-### Authentication APIs
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| POST | /auth/login | Authenticate user | Public |
-| POST | /auth/logout | Logout user | Public |
-| GET | /auth/me | Get current user | Authenticated |
-
-Login request:
-
-```json
-{
-  "email": "admin@example.com",
-  "password": "Admin@123"
-}
-```
-
-### Service Request APIs
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| GET | /requests | Get all requests | Admin, Staff |
-| GET | /requests/:id | Get request details | Admin, Staff |
-| POST | /requests | Create a request | Admin, Staff |
-| PUT | /requests/:id | Update a request | Admin, Staff |
-| DELETE | /requests/:id | Delete a request | Admin only |
-
-### Dashboard API
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| GET | /dashboard | Retrieve dashboard statistics | Admin, Staff |
-
-### Request Listing Query Parameters
-
-The requests API supports:
-
-| Parameter | Description |
-|---|---|
-| search | Search requests |
-| status | Filter by request status |
-| service_type | Filter by service type |
-| page | Current page number |
-| limit | Number of records per page |
-| sortBy | Sort by created_at or due_date |
-| sortOrder | asc or desc |
-
-Example:
-
-```text
-GET /api/requests?page=1&limit=5&status=Pending&sortBy=due_date&sortOrder=asc
-```
-
-The response includes request records, pagination metadata, and sorting information.
-
-## Authentication and Security
-
-- Passwords are stored as bcrypt hashes.
-- JWT tokens are signed using a server-side secret.
-- Authentication tokens are stored in HTTP-only cookies.
-- Protected routes verify JWT tokens using middleware.
-- Role authorization is checked on the backend.
-- SQL queries use parameterized statements.
-- CORS is configured to allow the frontend origin.
-- Sensitive configuration values are stored in environment variables.
-
-## Local Setup Instructions
-
-### Prerequisites
-
-Install:
-
-- Node.js
-- npm
-- MySQL Server
-- Git
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/sameer-dixit/client-service-management.git
-
-cd client-service-management
-```
-
-### 2. Configure the Database
-
-Create the database:
-
-```sql
-CREATE DATABASE client_service_db;
-
-USE client_service_db;
-```
-
-Create the `users` and `service_requests` tables using the schema above.
-
-If you have an existing database export, import it to preserve the original sample records.
-
-### 3. Configure Backend Environment Variables
-
-Create a `.env` file inside the `backend` folder.
+Create a `.env` file inside the `backend` directory:
 
 ```env
 PORT=5000
@@ -320,13 +181,38 @@ JWT_SECRET=your_secure_random_secret
 JWT_EXPIRES_IN=1d
 
 NODE_ENV=development
-
-FRONTEND_URL=http://localhost:3000
 ```
 
-Use your own database credentials and a strong random JWT secret. Never commit `.env` to GitHub.
+Do not commit the `.env` file or expose database credentials.
 
-### 4. Start the Backend
+## 6. Installation and Setup
+
+### Prerequisites
+
+Install the following:
+
+- Node.js
+- npm
+- MySQL Server
+- Git
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/sameer-dixit/client-service-management.git
+
+cd client-service-management
+```
+
+### Step 2: Set Up the Database
+
+1. Start MySQL Server.
+2. Create the `client_service_db` database.
+3. Execute the two table creation scripts above.
+4. Add the required Admin and Staff users with bcrypt-hashed passwords.
+5. Add sample service request records if needed.
+
+### Step 3: Start the Backend
 
 ```bash
 cd backend
@@ -336,19 +222,23 @@ npm install
 npm run dev
 ```
 
-Backend URL:
+The backend runs at:
 
-```text
-http://localhost:5000
-```
+`http://localhost:5000`
 
 Health check:
 
-```text
-http://localhost:5000/
+`http://localhost:5000/`
+
+Expected response:
+
+```json
+{
+  "message": "Client Service Management API is running"
+}
 ```
 
-### 5. Start the Frontend
+### Step 4: Start the Frontend
 
 Open another terminal:
 
@@ -360,88 +250,157 @@ npm install
 npm run dev
 ```
 
-Frontend URL:
+The frontend runs at:
+
+`http://localhost:3000`
+
+Open the application in your browser:
+
+`http://localhost:3000`
+
+Unauthenticated users are redirected to the login page.
+
+## 7. API Endpoints
+
+Base URL: `http://localhost:5000/api`
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/login` | Authenticate user |
+| POST | `/auth/logout` | Logout user |
+| GET | `/auth/me` | Get current authenticated user |
+
+### Dashboard
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/dashboard` | Retrieve dashboard statistics |
+
+### Service Requests
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/requests` | Retrieve service requests |
+| GET | `/requests/:id` | Retrieve a request by ID |
+| POST | `/requests` | Create a service request |
+| PUT | `/requests/:id` | Update a service request |
+| DELETE | `/requests/:id` | Delete a service request |
+
+### Supported Query Parameters
+
+The GET `/requests` endpoint supports:
+
+| Parameter | Description |
+|---|---|
+| `search` | Search by client or company name |
+| `status` | Filter by request status |
+| `service_type` | Filter by service type |
+| `page` | Page number |
+| `limit` | Records per page |
+| `sortBy` | `created_at` or `due_date` |
+| `sortOrder` | `asc` or `desc` |
+
+Example:
 
 ```text
-http://localhost:3000
+GET /api/requests?page=1&limit=5&sortBy=due_date&sortOrder=asc
 ```
 
-Open the frontend URL in your browser and sign in.
+## 8. Role-Based Access Control
 
-## Test Credentials
-
-The following development test accounts were used during implementation:
-
-| Role | Email | Password |
+| Operation | Admin | Staff |
 |---|---|---|
-| Admin | admin@example.com | Admin@123 |
-| Staff | staff@example.com | Staff@123 |
+| Login | Yes | Yes |
+| View dashboard | Yes | Yes |
+| View requests | Yes | Yes |
+| Create requests | Yes | Yes |
+| Update requests | Yes | Yes |
+| Delete requests | Yes | No |
 
-These accounts must exist in the database for login to work. Their passwords must be stored as bcrypt hashes, not plain text.
+Backend authorization is enforced through authentication and role-checking middleware.
 
-For a public or production deployment, create separate review accounts and change their passwords.
+Unauthenticated requests return HTTP 401, while unauthorized role actions return HTTP 403.
 
-## Testing Performed
+## 9. Validation and Security
 
-The following functionality was tested during development:
+- Passwords are stored as bcrypt hashes.
+- JWT authentication uses HTTP-only cookies.
+- Protected API routes require authentication.
+- Role permissions are enforced on the backend.
+- SQL queries use parameterized statements.
+- Sorting columns are restricted using an allowlist.
+- Request data is validated before database operations.
+- CORS is configured to allow the frontend origin.
 
-- Backend MySQL connectivity.
-- Authentication using Postman.
-- Successful and unsuccessful login.
-- JWT cookie handling.
-- Current-user authentication endpoint.
-- Logout functionality.
-- Protected API access.
-- Admin and Staff role permissions.
+## 10. Testing Performed
+
+The following functionality has been tested during local development:
+
+- Admin and Staff login.
+- Invalid login credentials.
+- Authentication persistence after refresh.
+- Logout and protected route redirection.
+- Dashboard access for both roles.
 - Service request CRUD operations.
-- Search and status filtering.
+- Staff deletion restriction.
+- Admin deletion permission.
+- Search and filtering.
 - Server-side pagination.
 - Sorting by due date.
-- Dashboard statistics.
 - CSV export.
-- Frontend authentication redirects.
-- Session persistence after refresh.
-- Admin and Staff dashboard access.
-- Request details and edit pages.
-- New service request form.
-- Production frontend build using `npm run build`.
+- Backend API testing using Postman.
 
-## Production Build Verification
+## 11. Deployment Status
 
-The frontend production build was successfully verified using:
+The source code is available on GitHub:
+
+https://github.com/sameer-dixit/client-service-management
+
+The frontend production build has been tested successfully using:
 
 ```bash
 cd frontend
 npm run build
 ```
 
-The Next.js build completed, generated all application pages, and finished page optimization successfully.
+The application currently uses a local MySQL database for development and testing.
 
-## Deployment Status
+A publicly accessible production deployment requires:
+- A hosted MySQL database.
+- A publicly hosted backend API.
+- Production environment variables.
+- Frontend API configuration pointing to the deployed backend.
+- Production CORS and cookie configuration.
 
-The project has been pushed to GitHub:
+The live deployment is not yet configured.
 
-**Repository:**  
-https://github.com/sameer-dixit/client-service-management
+## 12. Implementation Approach
 
-Current status:
+The application follows a frontend/backend separation.
 
-- Frontend: Production build verified locally.
-- Backend: Functional locally.
-- Database: Local MySQL.
-- Cloud database: Not configured yet.
-- Production backend hosting: Pending.
-- Netlify frontend deployment: Pending.
+1. The Next.js frontend provides the user interface and handles user interactions.
+2. The frontend communicates with the Express backend through REST APIs.
+3. Express routes forward requests to their respective controllers.
+4. Authentication middleware verifies JWT cookies.
+5. Authorization middleware checks user roles.
+6. Controllers validate incoming data and execute parameterized MySQL queries.
+7. The backend returns JSON responses to the frontend.
+8. The frontend updates the UI based on API responses.
 
-A live production URL will be added after deployment and end-to-end verification.
+This structure keeps presentation, routing, business logic, authentication, and database operations separated.
 
-## Author
+## 13. Future Improvements
 
-**Sameer Dixit**
-
-GitHub: https://github.com/sameer-dixit
-
+- Production deployment with hosted MySQL.
+- Improved automated testing.
+- Enhanced audit logging.
+- More advanced dashboard analytics.
+- Additional user management functionality.
 
 ---
 
-*Client & Service Management System — Full-Stack Development Assignment.*
+**Repository:** https://github.com/sameer-dixit/client-service-management
+
+**Project:** Client & Service Request Management System
