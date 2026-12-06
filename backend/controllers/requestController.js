@@ -118,6 +118,7 @@ exports.createRequest = async (req, res, next) => {
 // GET all requests
 
 // GET all requests with server-side pagination, filtering and sorting
+
 exports.getAllRequests = async (req, res, next) => {
     try {
         const {
@@ -132,6 +133,7 @@ exports.getAllRequests = async (req, res, next) => {
 
         // Validate pagination
         const currentPage = Math.max(1, parseInt(page, 10) || 1);
+
         const pageSize = Math.min(
             100,
             Math.max(1, parseInt(limit, 10) || 5)
@@ -139,14 +141,14 @@ exports.getAllRequests = async (req, res, next) => {
 
         const offset = (currentPage - 1) * pageSize;
 
-        // Whitelist sortable columns to prevent SQL injection
+        // Whitelist sortable columns
         const allowedSortColumns = ["created_at", "due_date"];
 
         const sortColumn = allowedSortColumns.includes(sortBy)
             ? sortBy
             : "created_at";
 
-        const order = sortOrder.toLowerCase() === "asc"
+        const order = String(sortOrder).toLowerCase() === "asc"
             ? "ASC"
             : "DESC";
 
@@ -171,31 +173,38 @@ exports.getAllRequests = async (req, res, next) => {
         }
 
         // Get total matching records
-        const countSql =
-            `SELECT COUNT(*) AS total
-             FROM service_requests ${whereClause}`;
+        const countSql = `
+            SELECT COUNT(*) AS total
+            FROM service_requests
+            ${whereClause}
+        `;
 
         const [countResult] = await db.promise().execute(
             countSql,
             values
         );
 
-        const totalRecords = countResult[0].total;
+        const totalRecords = Number(countResult[0].total);
         const totalPages = Math.ceil(totalRecords / pageSize);
 
-        // Fetch only the requested page
-        const dataSql =
-            `SELECT *
-             FROM service_requests
-             ${whereClause}
-             ORDER BY ${sortColumn} ${order}
-             LIMIT ? OFFSET ?`;
+        // Fetch requested page
+        const safePageSize = Math.max(1, Math.trunc(pageSize));
+        const safeOffset = Math.max(0, Math.trunc(offset));
+
+        const dataSql = `
+            SELECT *
+            FROM service_requests
+            ${whereClause}
+            ORDER BY ${sortColumn} ${order}
+            LIMIT ${safePageSize} OFFSET ${safeOffset}
+        `;
 
         const [requests] = await db.promise().execute(
             dataSql,
-            [...values, pageSize, offset]
+            values
         );
 
+        // Send response
         return res.status(200).json({
             data: requests,
             pagination: {
@@ -214,6 +223,7 @@ exports.getAllRequests = async (req, res, next) => {
         next(error);
     }
 };
+
 
 // GET request by ID
 exports.getRequestById = async (req, res, next) => {
