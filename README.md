@@ -376,7 +376,6 @@ The application follows a separated frontend/backend deployment architecture.
 7. The backend returns JSON responses to the frontend.
 8. The frontend updates the UI based on API responses.
 
-This structure separates presentation, routing, business logic, authentication, and database operations.
 
 ---
 
