@@ -322,6 +322,21 @@ Backend authorization is enforced through authentication and role-checking middl
 
 Unauthenticated requests return HTTP 401, while unauthorized role actions return HTTP 403.
 
+## Demo Login Credentials
+
+The following accounts are available for reviewers to test the application.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@example.com | Admin@123 |
+| Staff | staff@example.com | Staff@123 |
+
+### Role-Based Access
+
+- **Admin:** Full access to dashboard, service requests, creation, editing, deletion, and administrative operations.
+- **Staff:** Access to service request management with restricted administrative permissions.
+
+
 ## 10. Validation and Security
 
 - Passwords are stored as bcrypt hashes.
