@@ -6,14 +6,35 @@ A full-stack web application for managing client service requests, tracking requ
 
 The Client & Service Request Management System allows authorized users to create, view, search, filter, update, and manage client service requests.
 
-The application has two roles:
+The application supports two roles:
 
 - **Admin:** Full access to service requests, including deleting records.
 - **Staff:** Can view, create, and update service requests but cannot delete them.
 
-The application uses JWT authentication with HTTP-only cookies to maintain secure user sessions.
+The application uses JWT authentication with HTTP-only cookies to maintain user sessions.
 
-## 2. Technology Stack
+## 2. Live Application
+
+| Component | Platform | URL |
+|---|---|---|
+| Frontend | Netlify | https://clientservicemanagementfinlotax.netlify.app/ |
+| Backend API | Render | https://client-service-api.onrender.com/ |
+| Source Code | GitHub | https://github.com/sameer-dixit/client-service-management |
+| Database | TiDB Cloud | MySQL-compatible cloud database |
+
+**Production API Base URL:**
+
+`https://client-service-api.onrender.com/api`
+
+**Backend Health Check:**
+
+https://client-service-api.onrender.com/
+
+The Render free-tier service may spin down after inactivity. The first request after a period of inactivity may take longer to respond.
+
+Note: Production authentication and cross-origin connectivity should be verified before relying on the live application for testing.
+
+## 3. Technology Stack
 
 ### Frontend
 - Next.js 16
@@ -25,14 +46,14 @@ The application uses JWT authentication with HTTP-only cookies to maintain secur
 ### Backend
 - Node.js
 - Express.js 5
-- MySQL
+- MySQL / TiDB Cloud
 - mysql2
 - JWT (JSON Web Tokens)
 - bcryptjs
 - cookie-parser
 - CORS
 
-## 3. Project Structure
+## 4. Project Structure
 
 ```text
 client-service-management/
@@ -40,43 +61,34 @@ client-service-management/
 ├── backend/
 │   ├── config/
 │   │   └── db.js
-│   │
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   ├── dashboardController.js
 │   │   └── requestController.js
-│   │
 │   ├── middleware/
 │   │   ├── authMiddleware.js
 │   │   └── errorHandler.js
-│   │
 │   ├── routes/
 │   │   ├── authRoutes.js
 │   │   ├── dashboardRoutes.js
 │   │   └── requestRoutes.js
-│   │
-│   ├── .env
 │   ├── package.json
 │   └── server.js
 │
 ├── frontend/
 │   ├── app/
-│   │   ├── login/
-│   │   ├── requests/
-│   │   ├── page.js
-│   │   ├── layout.js
-│   │   └── globals.css
-│   │
 │   ├── components/
 │   ├── services/
-│   │   └── requestApi.js
 │   ├── public/
 │   └── package.json
+│
+├── database/
+│   └── schema.sql
 │
 └── README.md
 ```
 
-## 4. Implemented Features
+## 5. Implemented Features
 
 ### Authentication and Authorization
 - Login using email and password.
@@ -110,88 +122,45 @@ client-service-management/
 - Status and priority validation.
 - Due date validation.
 
-## 5. Database Setup
+## 6. Database Setup
 
-The application uses MySQL.
+The application uses MySQL-compatible database storage.
 
-Create the database:
+The production application uses TiDB Cloud. For local development, a local MySQL Server can be used.
+
+### Database Information
+
+- Database name: `client_service_db`
+- Database engine: MySQL-compatible
+- Production database: TiDB Cloud
+
+### Create the Local Database
 
 ```sql
 CREATE DATABASE client_service_db;
-
-USE client_service_db;
 ```
 
-### Users Table
+### Import the Database Schema
 
-Stores user credentials and role information.
+The database structure is provided separately in:
 
-```sql
-CREATE TABLE users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role ENUM('Admin', 'Staff') NOT NULL DEFAULT 'Staff',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+`database/schema.sql`
+
+Import it into your local MySQL database:
+
+```bash
+mysql -u root -p client_service_db < database/schema.sql
 ```
 
-### Service Requests Table
+The schema file contains table definitions only. It does not contain production database credentials or production user records.
 
-Stores client service request information.
-
-```sql
-CREATE TABLE service_requests (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    client_name VARCHAR(150) NOT NULL,
-    email VARCHAR(150) NOT NULL,
-    company_name VARCHAR(150) NOT NULL,
-    service_type ENUM(
-        'Bookkeeping',
-        'Payroll',
-        'Tax Filing',
-        'CFO Advisory',
-        'Business Incorporation'
-    ) NOT NULL,
-    description TEXT NOT NULL,
-    priority ENUM('Low', 'Medium', 'High') NOT NULL,
-    status ENUM('Pending', 'In Progress', 'Completed') NOT NULL,
-    due_date DATE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-**Note:** These definitions document the application's expected database fields. If your existing MySQL tables use different column types or constraints, use the actual database definitions when recreating the database.
-
-### Database Configuration
-
-Create a `.env` file inside the `backend` directory:
-
-```env
-PORT=5000
-
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_NAME=client_service_db
-DB_PORT=3306
-
-JWT_SECRET=your_secure_random_secret
-JWT_EXPIRES_IN=1d
-
-NODE_ENV=development
-```
-
-Do not commit the `.env` file or expose database credentials.
-
-## 6. Installation and Setup
+## 7. Installation and Local Setup
 
 ### Prerequisites
 
 Install the following:
 
-- Node.js
+- Node.js (LTS version recommended)
 - npm
 - MySQL Server
 - Git
@@ -206,27 +175,50 @@ cd client-service-management
 
 ### Step 2: Set Up the Database
 
-1. Start MySQL Server.
+1. Start your local MySQL Server.
 2. Create the `client_service_db` database.
-3. Execute the two table creation scripts above.
-4. Add the required Admin and Staff users with bcrypt-hashed passwords.
-5. Add sample service request records if needed.
+3. Import `database/schema.sql`.
+4. Add demo users with bcrypt-hashed passwords if the schema does not already include seed data.
 
-### Step 3: Start the Backend
+### Step 3: Configure the Backend
+
+Navigate to the backend directory:
 
 ```bash
 cd backend
-
 npm install
+```
 
-npm run dev
+Create a `.env` file inside the `backend` directory:
+
+```env
+PORT=5000
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=client_service_db
+DB_PORT=3306
+
+FRONTEND_URL=http://localhost:3000
+
+NODE_ENV=development
+JWT_SECRET=replace_with_a_secure_random_secret
+```
+
+Replace the database credentials and JWT secret with your local values.
+
+Start the backend:
+
+```bash
+npm start
 ```
 
 The backend runs at:
 
 `http://localhost:5000`
 
-Health check:
+Verify the backend by opening:
 
 `http://localhost:5000/`
 
@@ -238,15 +230,24 @@ Expected response:
 }
 ```
 
-### Step 4: Start the Frontend
+### Step 4: Configure the Frontend
 
-Open another terminal:
+Open a second terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
-
 npm install
+```
 
+Create a `.env.local` file inside the `frontend` directory:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
@@ -256,13 +257,13 @@ The frontend runs at:
 
 Open the application in your browser:
 
-`http://localhost:3000`
+http://localhost:3000
 
-Unauthenticated users are redirected to the login page.
+## 8. API Endpoints
 
-## 7. API Endpoints
+Base URL:
 
-Base URL: `http://localhost:5000/api`
+`http://localhost:5000/api`
 
 ### Authentication
 
@@ -290,8 +291,6 @@ Base URL: `http://localhost:5000/api`
 
 ### Supported Query Parameters
 
-The GET `/requests` endpoint supports:
-
 | Parameter | Description |
 |---|---|
 | `search` | Search by client or company name |
@@ -308,7 +307,7 @@ Example:
 GET /api/requests?page=1&limit=5&sortBy=due_date&sortOrder=asc
 ```
 
-## 8. Role-Based Access Control
+## 9. Role-Based Access Control
 
 | Operation | Admin | Staff |
 |---|---|---|
@@ -323,7 +322,7 @@ Backend authorization is enforced through authentication and role-checking middl
 
 Unauthenticated requests return HTTP 401, while unauthorized role actions return HTTP 403.
 
-## 9. Validation and Security
+## 10. Validation and Security
 
 - Passwords are stored as bcrypt hashes.
 - JWT authentication uses HTTP-only cookies.
@@ -333,8 +332,11 @@ Unauthenticated requests return HTTP 401, while unauthorized role actions return
 - Sorting columns are restricted using an allowlist.
 - Request data is validated before database operations.
 - CORS is configured to allow the frontend origin.
+- Environment variables are used for sensitive configuration.
 
-## 10. Testing Performed
+Never commit `.env`, `.env.local`, database passwords, JWT secrets, or production database records to GitHub.
+
+## 11. Testing
 
 The following functionality has been tested during local development:
 
@@ -352,33 +354,18 @@ The following functionality has been tested during local development:
 - CSV export.
 - Backend API testing using Postman.
 
-## 11. Deployment Status
+## 12. Deployment Architecture
 
-The source code is available on GitHub:
+The application follows a separated frontend/backend deployment architecture.
 
-https://github.com/sameer-dixit/client-service-management
+1. Next.js frontend is hosted on Netlify.
+2. Express backend is hosted on Render.
+3. MySQL-compatible database is hosted on TiDB Cloud.
+4. The frontend communicates with the backend through REST APIs.
+5. Backend environment variables configure database access, JWT authentication, and CORS.
+6. Frontend environment variables configure the production API URL.
 
-The frontend production build has been tested successfully using:
-
-```bash
-cd frontend
-npm run build
-```
-
-The application currently uses a local MySQL database for development and testing.
-
-A publicly accessible production deployment requires:
-- A hosted MySQL database.
-- A publicly hosted backend API.
-- Production environment variables.
-- Frontend API configuration pointing to the deployed backend.
-- Production CORS and cookie configuration.
-
-The live deployment is not yet configured.
-
-## 12. Implementation Approach
-
-The application follows a frontend/backend separation.
+## 13. Implementation Approach
 
 1. The Next.js frontend provides the user interface and handles user interactions.
 2. The frontend communicates with the Express backend through REST APIs.
@@ -389,18 +376,15 @@ The application follows a frontend/backend separation.
 7. The backend returns JSON responses to the frontend.
 8. The frontend updates the UI based on API responses.
 
-This structure keeps presentation, routing, business logic, authentication, and database operations separated.
-
-## 13. Future Improvements
-
-- Production deployment with hosted MySQL.
-- Improved automated testing.
-- Enhanced audit logging.
-- More advanced dashboard analytics.
-- Additional user management functionality.
+This structure separates presentation, routing, business logic, authentication, and database operations.
 
 ---
 
-**Repository:** https://github.com/sameer-dixit/client-service-management
+**GitHub Repository:**  
+https://github.com/sameer-dixit/client-service-management
 
-**Project:** Client & Service Request Management System
+**Live Frontend:**  
+https://clientservicemanagementfinlotax.netlify.app/
+
+**Backend API:**  
+https://client-service-api.onrender.com/
